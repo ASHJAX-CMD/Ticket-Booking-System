@@ -31,4 +31,4 @@ const login = async (req, res, next) => {
 };
 
 
-module.exports = { protect, adminOnly, register, login};
+module.exports = {  register, login};

@@ -36,7 +36,11 @@ const register = async ({ name, email, password }) => {
     //       throw new AppError("<clear message>", 400) on failure
 
     const existing = await User.findOne({ email });
-    if (existing) throw new AppError("Email already registered", 409);
+    if (existing) {
+        const error = new Error("Email already registered");
+        error.statusCode = 409;
+        throw error;
+    }
 
     // Only pick the fields we allow. Never pass req.body straight in,
     // otherwise a client could send role: "admin".
