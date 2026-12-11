@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 
 const userSchema = new mongoose.Schema(
   {
@@ -20,7 +21,13 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// TODO: pre("save") hook -> hash password with bcrypt, only if modified
-// TODO: instance method comparePassword(plain) for login
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
+  this.password = await bcrypt.hash(this.password, 10);
+});
+// instance method comparePassword(plain) for login
+userSchema.methods.comparePassword = function (plain) {
+  return bcrypt.compare(plain, this.password);
+};
 
 module.exports = mongoose.model("User", userSchema);
