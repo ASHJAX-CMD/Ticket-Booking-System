@@ -387,3 +387,187 @@ describe("DELETE /api/events/:id", () => {
   // TODO: once you decide what happens when an event has confirmed bookings,
   // add a test for it here (e.g. "returns 409 if the event has confirmed bookings").
 });
+
+
+// ---------------------------------------------------------------
+// POST /api/events/:id/book
+
+describe("POST /api/events/:id/book", () => {
+  const book = (eventId, token, body) =>
+    request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set(bearer(token))
+      .send(body);
+
+  test("allows a logged-in user to book tickets", async () => {
+    const ev = await seed({ seatsAvailable: 100 });
+
+    const res = await book(ev._id, userToken, { tickets: 2 });
+
+    expect(res.status).toBe(201);
+
+    const updatedEvent = await Event.findById(ev._id);
+    expect(updatedEvent.seatsAvailable).toBe(98);
+  });
+
+  test("decreases available seats by the exact ticket quantity", async () => {
+    const ev = await seed({ seatsAvailable: 50 });
+
+    const res = await book(ev._id, userToken, { tickets: 5 });
+
+    expect(res.status).toBe(201);
+
+    const updatedEvent = await Event.findById(ev._id);
+    expect(updatedEvent.seatsAvailable).toBe(45);
+  });
+
+  test("rejects booking when insufficient seats are available", async () => {
+    const ev = await seed({ seatsAvailable: 2 });
+
+    const res = await book(ev._id, userToken, { tickets: 3 });
+
+    expect(res.status).toBe(400);
+
+    const updatedEvent = await Event.findById(ev._id);
+    expect(updatedEvent.seatsAvailable).toBe(2);
+  });
+
+  test.each([0, -1, 1.5, "2", null])(
+    "rejects invalid ticket quantity: %s",
+    async (tickets) => {
+      const ev = await seed({ seatsAvailable: 100 });
+
+      const res = await book(ev._id, userToken, { tickets });
+
+      expect(res.status).toBe(400);
+
+      const updatedEvent = await Event.findById(ev._id);
+      expect(updatedEvent.seatsAvailable).toBe(100);
+    }
+  );
+
+  test("returns 404 when the event does not exist", async () => {
+    const res = await book(
+      fakeId(),
+      userToken,
+      { tickets: 2 }
+    );
+
+    expect(res.status).toBe(404);
+  });
+
+  test("returns 401 when the user is not authenticated", async () => {
+    const ev = await seed();
+
+    const res = await request(app)
+      .post(`/api/events/${ev._id}/book`)
+      .send({ tickets: 2 });
+
+    expect(res.status).toBe(401);
+  });
+
+  test("returns 400 for a malformed event ID", async () => {
+    const res = await book("invalid-id", userToken, {
+      tickets: 2,
+    });
+
+    expect(res.status).toBe(400);
+  });
+});
+
+
+// ---------------------------------------------------------------
+// POST /api/events/:id/add-seats
+
+describe("POST /api/events/:id/add-seats", () => {
+  const addSeats = (eventId, token, body) =>
+    request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set(bearer(token))
+      .send(body);
+
+  test("allows an admin to add seats", async () => {
+    const ev = await seed({ seatsAvailable: 100 });
+
+    const res = await addSeats(ev._id, adminToken, {
+      seats: 50,
+    });
+
+    expect(res.status).toBe(200);
+
+    const updatedEvent = await Event.findById(ev._id);
+    expect(updatedEvent.seatsAvailable).toBe(150);
+  });
+
+  test("adds the exact number of requested seats", async () => {
+    const ev = await seed({ seatsAvailable: 20 });
+
+    const res = await addSeats(ev._id, adminToken, {
+      seats: 30,
+    });
+
+    expect(res.status).toBe(200);
+
+    const updatedEvent = await Event.findById(ev._id);
+    expect(updatedEvent.seatsAvailable).toBe(50);
+  });
+
+  test("does not allow a normal user to add seats", async () => {
+    const ev = await seed({ seatsAvailable: 100 });
+
+    const res = await addSeats(ev._id, userToken, {
+      seats: 50,
+    });
+
+    expect(res.status).toBe(403);
+
+    const updatedEvent = await Event.findById(ev._id);
+    expect(updatedEvent.seatsAvailable).toBe(100);
+  });
+
+  test("returns 401 when no token is provided", async () => {
+    const ev = await seed();
+
+    const res = await request(app)
+      .post(`/api/events/${ev._id}/add-seats`)
+      .send({ seats: 50 });
+
+    expect(res.status).toBe(401);
+  });
+
+  test.each([0, -1, 1.5, "50", null])(
+    "rejects invalid seat quantity: %s",
+    async (seats) => {
+      const ev = await seed({ seatsAvailable: 100 });
+
+      const res = await addSeats(ev._id, adminToken, {
+        seats,
+      });
+
+      expect(res.status).toBe(400);
+
+      const updatedEvent = await Event.findById(ev._id);
+      expect(updatedEvent.seatsAvailable).toBe(100);
+    }
+  );
+
+  test("returns 404 when the event does not exist", async () => {
+    const res = await addSeats(
+      fakeId(),
+      adminToken,
+      { seats: 50 }
+    );
+
+    expect(res.status).toBe(404);
+  });
+
+  test("returns 400 for a malformed event ID", async () => {
+    const res = await addSeats(
+      "invalid-id",
+      adminToken,
+      { seats: 50 }
+    );
+
+    expect(res.status).toBe(400);
+  });
+});
