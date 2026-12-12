@@ -10,7 +10,20 @@ const bookTickets = async (req, res, next) => {
   }
 };
 
-// TODO: myBookings
-// TODO: cancelBooking
+const myBookings = async (req, res, next) => {
+  try {
+    res.status(200).json(await bookingService.myBookings(req.user.id));
+  } catch (err) {
+    next(err);
+  }
+};
 
-module.exports = { bookTickets };
+const cancelBooking = async (req, res, next) => {
+  try {
+    res.status(200).json(await bookingService.cancelBooking(req.user.id, req.params.id));
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { bookTickets, myBookings, cancelBooking };

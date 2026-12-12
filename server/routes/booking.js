@@ -1,5 +1,5 @@
 const router = require("express").Router();
-const { protect } = require("../middleware/auth");
+const { protect } = require("../middleware/security");
 const { myBookings, cancelBooking } = require("../controllers/bookingController");
 
 router.use(protect);

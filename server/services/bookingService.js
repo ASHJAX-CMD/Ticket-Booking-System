@@ -49,7 +49,49 @@ const bookTickets = async (userId, eventId, tickets) => {
   }
 };
 
-// TODO: myBookings(userId)
-// TODO: cancelBooking(userId, bookingId)
+const myBookings = async (userId) => {
+  // populate swaps the event's id for a few of its details (null if the event was deleted)
+  return Booking.find({ user: userId })
+    .populate("event", "eventCode name venue category date ticketPrice")
+    .sort({ bookedAt: -1 });
+};
 
-module.exports = { bookTickets };
+const cancelBooking = async (userId, bookingId) => {
+    validateObjectId(bookingId);
+  const booking = await Booking.findById(bookingId);
+  if (!booking) throw new AppError("Booking not found", 404);
+  if (booking.user.toString() !== String(userId)) {
+    throw new AppError("You can only cancel your own bookings", 403);
+  }
+  if (booking.status === "cancelled") throw new AppError("Booking is already cancelled", 400);
+
+  const event = await Event.findById(booking.event);
+  if (event && event.date <= new Date()) {
+    throw new AppError("Cannot cancel a booking after the event has started", 400);
+  }
+
+  // Flip the status FIRST, and only if it is still "confirmed".
+  // This is what makes double-cancel impossible: a second request matches nothing,
+  // so the seats can never be returned twice.
+  const cancelled = await Booking.findOneAndUpdate(
+    { _id: bookingId, user: userId, status: "confirmed" },
+    { status: "cancelled", cancelledAt: new Date() },
+    { new: true }
+  );
+  if (!cancelled) throw new AppError("Booking is already cancelled", 400);
+
+  // Then return the seats (skipped if the event no longer exists)
+  try {
+    if (event) {
+      await Event.updateOne({ _id: event._id }, { $inc: { seatsAvailable: booking.tickets } });
+    }
+  } catch (err) {
+    // Undo the cancellation so seats and booking status stay consistent
+    await Booking.updateOne({ _id: bookingId }, { status: "confirmed", $unset: { cancelledAt: 1 } });
+    throw err;
+  }
+
+  return cancelled;
+};
+
+module.exports = { bookTickets, myBookings, cancelBooking };
