@@ -7,6 +7,7 @@ const app = express();
 app.use(express.json());
 app.use("/api/auth", require("../../routes/auth"));
 app.use("/api/events", require("../../routes/events"));
+app.use("/api/bookings", require("../../routes/booking"));
 app.use(errorHandler);
 
 module.exports = app;
