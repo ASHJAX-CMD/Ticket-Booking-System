@@ -5,17 +5,27 @@
 
 const jwt = require("jsonwebtoken");
 
+
 const protect = (req, res, next) => {
   try {
-    // 1. Get token from cookies
-    const token = req.cookies.token;
+    // 1. First, check for a token in cookies
+    let token = req.cookies?.token;
+
+    // 2. If no cookie token exists, check Authorization header
+    if (!token) {
+      const authHeader = req.headers.authorization;
+
+      if (authHeader && authHeader.startsWith("Bearer ")) {
+        token = authHeader.split(" ")[1];
+      }
+    }
+
+    // 3. If no token exists in either location
     if (!token) {
       const error = new Error("Authentication required");
       error.statusCode = 401;
       return next(error);
     }
-
-
 
     // 4. Verify JWT
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -23,7 +33,7 @@ const protect = (req, res, next) => {
     // 5. Attach user information to request
     req.user = {
       id: decoded.id,
-      role: decoded.role
+      role: decoded.role,
     };
 
     // 6. Allow request to continue
