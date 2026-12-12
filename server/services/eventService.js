@@ -108,4 +108,15 @@ const deleteEvent = async (id) => {
     if (!event) throw new AppError("Event not found", 404);
 };
 
-module.exports = { createEvent, listEvents, searchEvents, updateEvent, deleteEvent };
+
+const addSeats = async (id, seats) => {
+  if (!Number.isInteger(seats) || seats < 1) {
+    throw new AppError("seats must be a whole number of at least 1", 400);
+  }
+  // One atomic update, so two admins adding seats at once can't overwrite each other
+  const event = await Event.findByIdAndUpdate(id, { $inc: { seatsAvailable: seats } }, { new: true });
+  if (!event) throw new AppError("Event not found", 404);
+  return event;
+};
+
+module.exports = { createEvent, listEvents, searchEvents, updateEvent, deleteEvent, addSeats };

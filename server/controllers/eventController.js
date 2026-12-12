@@ -42,4 +42,12 @@ const deleteEvent = async (req, res, next) => {
   }
 };
 
-module.exports = { createEvent, listEvents, searchEvents, updateEvent, deleteEvent };
+const addSeats = async (req, res, next) => {
+  try {
+    res.status(200).json(await eventService.addSeats(req.params.id, req.body.seats));
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { createEvent, listEvents, searchEvents, updateEvent, deleteEvent, addSeats };
