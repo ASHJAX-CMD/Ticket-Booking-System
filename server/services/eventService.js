@@ -16,6 +16,21 @@ const toDate = (v, label) => {
 };
 
 // Checks only the fields that are present. With partial=false, all fields are required.
+const validateObjectId = (id) => {
+    if (!/^[a-fA-F0-9]{24}$/.test(id)) {
+        throw new AppError("Invalid event ID", 400);
+    }
+};
+const validateQuery = (query) => {
+    for (const [key, value] of Object.entries(query)) {
+        if (typeof value !== "string") {
+            throw new AppError(`${key} must be a string`, 400);
+        }
+    }
+};
+
+
+
 const validateFields = (data, { partial = false } = {}) => {
     if (!partial) {
         for (const f of REQUIRED) {
@@ -54,8 +69,30 @@ const listEvents = async () => {
 };
 
 const searchEvents = async (query) => {
-    const filter = {};
 
+        const allowedParams = [
+        "name",
+        "venue",
+        "category",
+        "from",
+        "to",
+        "minPrice",
+        "maxPrice"
+    ];
+
+    for (const [key, value] of Object.entries(query)) {
+
+        // Reject unknown parameters
+        if (!allowedParams.includes(key)) {
+            return [];
+        }
+
+        // Reject objects and arrays
+        if (typeof value !== "string") {
+            return [];
+        }
+    }
+    const filter = {};
     // String() also stops objects like ?name[$ne]=x from reaching the query
     if (query.name) filter.name = { $regex: escapeRegex(String(query.name)), $options: "i" };
     if (query.venue) filter.venue = { $regex: escapeRegex(String(query.venue)), $options: "i" };
@@ -87,6 +124,7 @@ const searchEvents = async (query) => {
 
 const updateEvent = async (id, body) => {
     const updates = pick(body, UPDATABLE); // seatsAvailable is NOT updatable here; use add-seats
+    validateObjectId(id);
     if (Object.keys(updates).length === 0) throw new AppError("No valid fields to update", 400);
     validateFields(updates, { partial: true });
 
@@ -102,21 +140,22 @@ const updateEvent = async (id, body) => {
 };
 
 const deleteEvent = async (id) => {
-    // TODO: decide what happens when the event already has confirmed bookings
-    //       (block with 409, or cancel them first?) and write a test for your choice
+
+    validateObjectId(id);
     const event = await Event.findByIdAndDelete(id);
     if (!event) throw new AppError("Event not found", 404);
 };
 
 
 const addSeats = async (id, seats) => {
-  if (!Number.isInteger(seats) || seats < 1) {
-    throw new AppError("seats must be a whole number of at least 1", 400);
-  }
-  // One atomic update, so two admins adding seats at once can't overwrite each other
-  const event = await Event.findByIdAndUpdate(id, { $inc: { seatsAvailable: seats } }, { new: true });
-  if (!event) throw new AppError("Event not found", 404);
-  return event;
+    validateObjectId(id);
+    if (!Number.isInteger(seats) || seats < 1) {
+        throw new AppError("seats must be a whole number of at least 1", 400);
+    }
+    // One atomic update, so two admins adding seats at once can't overwrite each other
+    const event = await Event.findByIdAndUpdate(id, { $inc: { seatsAvailable: seats } }, { new: true });
+    if (!event) throw new AppError("Event not found", 404);
+    return event;
 };
 
 module.exports = { createEvent, listEvents, searchEvents, updateEvent, deleteEvent, addSeats };

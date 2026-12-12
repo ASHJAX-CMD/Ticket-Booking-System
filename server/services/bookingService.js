@@ -2,7 +2,16 @@ const Event = require("../models/Event");
 const Booking = require("../models/Booking");
 const AppError = require("../utils/AppError");
 
+
+const validateObjectId = (id) => {
+    if (!/^[a-fA-F0-9]{24}$/.test(id)) {
+        throw new AppError("Invalid event ID", 400);
+    }
+};
+
 const bookTickets = async (userId, eventId, tickets) => {
+     validateObjectId(eventId);
+
   if (!Number.isInteger(tickets) || tickets < 1) {
     throw new AppError("tickets must be a whole number of at least 1", 400);
   }
