@@ -59,20 +59,28 @@ const login = async (req, res, next) => {
 };
 
 const getCurrentUser = async (req, res, next) => {
-    try {
-        const user = await authService.getCurrentUser(req.user.id);
+  try {
+    const user = await authService.getCurrentUser(req.user.id);
 
-        res.status(200).json({
-            user: {
-                id: user._id,
-                name: user.name,
-                email: user.email,
-                role: user.role,
-            },
-        });
-    } catch (err) {
-        next(err);
-    }
+    res.status(200).json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
 };
 
-module.exports = { register, login, getCurrentUser };
+const logout = (req, res) => {
+  res.clearCookie("token", cookieOptions);
+
+  res.status(200).json({
+    message: "Logged out successfully",
+  });
+};
+
+module.exports = { register, login, getCurrentUser, logout };

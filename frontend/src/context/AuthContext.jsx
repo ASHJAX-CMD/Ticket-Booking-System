@@ -13,8 +13,10 @@ export const AuthProvider = ({ children }) => {
     const restoreUser = async () => {
       try {
         const response = await authService.getUser();
+        console.log("Restored user:", response.user); // Log the restored user for debugging
         setUser(response.user);
       } catch (error) {
+        console.error("Error restoring user:", error);
         setUser(null);
       } finally {
         setLoading(false);
@@ -38,14 +40,14 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  
+
 
   const login = async (credentials) => {
     try {
       setLoading(true);
 
       const response = await authService.login(credentials);
-   
+
       setUser(response.user);
 
       return response;
@@ -56,8 +58,12 @@ export const AuthProvider = ({ children }) => {
 
 
 
-const logout = () => {
-  setUser(null);
+  const logout = async () => {
+  try {
+    await authService.logout();
+  } finally {
+    setUser(null);
+  }
 };
   const value = {
     user,

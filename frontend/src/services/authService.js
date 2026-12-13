@@ -15,10 +15,23 @@ const login = async (credentials) => {
   });
 };
 
+const logout = async () => {
+  return api("/auth/logout", {
+    method: "POST",
+  });
+};
+
+const getUser = async () => {
+  return api("/auth/user", {
+    method: "GET",
+  });
+};
+
 const authService = {
   register,
-  login
- 
+  login,
+  logout,
+  getUser
 };
 
 

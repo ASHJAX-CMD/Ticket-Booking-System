@@ -2,20 +2,24 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useEvents } from "../context/EventContext";
+
+const initialFilters = {
+  search: "",
+  category: "",
+  date: "",
+  minPrice: "",
+  maxPrice: "",
+};
 
 const Navbar = () => {
   const { user, logout } = useAuth();
+  const { searchEvents } = useEvents();
+
   const navigate = useNavigate();
 
   const [showFilters, setShowFilters] = useState(false);
-
-  const [filters, setFilters] = useState({
-    search: "",
-    category: "",
-    date: "",
-    minPrice: "",
-    maxPrice: "",
-  });
+  const [filters, setFilters] = useState(initialFilters);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -26,30 +30,55 @@ const Navbar = () => {
     }));
   };
 
-  const handleSearch = (e) => {
+  // Apply search and filters
+  const handleSearch = async (e) => {
     e.preventDefault();
 
-    // We'll connect this to EventContext next.
-    console.log("Applied filters:", filters);
+    try {
+      await searchEvents(filters);
+      setShowFilters(false);
+      navigate("/");
+    } catch (error) {
+      console.error("Search failed:", error);
+    }
   };
 
-  const clearFilters = () => {
-    setFilters({
-      search: "",
-      category: "",
-      date: "",
-      minPrice: "",
-      maxPrice: "",
-    });
+  // Clear all filters and restore all events
+  const clearFilters = async () => {
+    setFilters(initialFilters);
+
+    try {
+      await searchEvents(initialFilters);
+      setShowFilters(false);
+      navigate("/");
+    } catch (error) {
+      console.error("Failed to clear filters:", error);
+    }
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/login");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
   };
 
   return (
-    <header className="w-full bg-[#071426] text-white shadow-lg">
+    <header className="relative isolate w-full overflow-hidden text-white shadow-lg">
+
+      {/* Background image */}
+      <div
+        className="absolute inset-0 -z-20 scale-105 bg-cover bg-center blur-[3px]"
+        style={{
+          backgroundImage:
+            "url('https://www.yeahweddings.com/wp-content/uploads/2024/09/Fall-Wedding-Ideas.jpg')",
+        }}
+      />
+
+      {/* Colour overlay */}
+      <div className="absolute inset-0 -z-10 bg-[#071426]/80" />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
 
@@ -67,7 +96,7 @@ const Navbar = () => {
             </span>
           </Link>
 
-          {/* Search Bar - Center on large screens */}
+          {/* Search Bar */}
           <form
             onSubmit={handleSearch}
             className="order-3 flex w-full items-center gap-2 rounded-xl bg-white px-3 py-2 lg:order-2 lg:mx-8 lg:max-w-xl"
@@ -115,6 +144,7 @@ const Navbar = () => {
                     d="M4 6h16M7 12h10m-7 6h4"
                   />
                 </svg>
+
                 <span className="hidden sm:inline">Filters</span>
               </span>
             </button>
@@ -128,14 +158,15 @@ const Navbar = () => {
           </form>
 
           {/* Navigation Links */}
-
-          {/* Navigation Links */}
           <div className="order-2 flex shrink-0 items-center gap-4 lg:order-3 lg:gap-6">
 
             <NavLink
               to="/"
               className={({ isActive }) =>
-                `hidden text-sm font-medium transition sm:block ${isActive ? "text-teal-400" : "text-gray-300 hover:text-white"
+                `hidden text-sm font-medium transition ${
+                  isActive
+                    ? "text-teal-400"
+                    : "text-gray-300 hover:text-white"
                 }`
               }
             >
@@ -145,7 +176,10 @@ const Navbar = () => {
             <NavLink
               to="/mybookings"
               className={({ isActive }) =>
-                `hidden whitespace-nowrap text-sm font-medium transition sm:block ${isActive ? "text-teal-400" : "text-gray-300 hover:text-white"
+                `hidden whitespace-nowrap text-sm font-medium transition ${
+                  isActive
+                    ? "text-teal-400"
+                    : "text-gray-300 hover:text-white"
                 }`
               }
             >
@@ -156,7 +190,10 @@ const Navbar = () => {
               <NavLink
                 to="/admin"
                 className={({ isActive }) =>
-                  `hidden whitespace-nowrap text-sm font-semibold transition sm:block ${isActive ? "text-teal-400" : "text-teal-300 hover:text-white"
+                  `hidden whitespace-nowrap text-sm font-semibold transition ${
+                    isActive
+                      ? "text-teal-400"
+                      : "text-teal-300 hover:text-white"
                   }`
                 }
               >
@@ -188,15 +225,22 @@ const Navbar = () => {
             </div>
 
             {/* Logout */}
-            <button
+            {user ?
+            
+          <button
               onClick={handleLogout}
               type="button"
               className="rounded-lg border border-red-400/30 px-3 py-2 text-sm text-red-400 transition hover:bg-red-500/10"
             >
               Logout
             </button>
+            :
+            
+             <NavLink to="/login"  className="rounded-lg border border-red-400/30 px-3 py-2 text-sm text-red-400 transition hover:bg-red-500/10">
+            Login
+          </NavLink>}
+            
           </div>
-
         </div>
 
         {/* Mobile Navigation Links */}
@@ -222,7 +266,6 @@ const Navbar = () => {
             onSubmit={handleSearch}
             className="grid grid-cols-1 gap-3 border-t border-white/10 py-4 sm:grid-cols-2 lg:grid-cols-5"
           >
-
             {/* Category */}
             <select
               name="category"
@@ -231,11 +274,10 @@ const Navbar = () => {
               className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 outline-none focus:border-teal-500"
             >
               <option value="">All Categories</option>
-              <option value="music">Music</option>
+              <option value="concert">Concert</option>
+              <option value="conference">Conference</option>
               <option value="sports">Sports</option>
-              <option value="art">Art & Culture</option>
-              <option value="technology">Technology</option>
-              <option value="business">Business</option>
+              <option value="theatre">Theatre</option>
             </select>
 
             {/* Date */}
@@ -280,7 +322,7 @@ const Navbar = () => {
 
               <button
                 type="button"
-                onClick={() => { clearFilters(); setShowFilters(false); }}
+                onClick={clearFilters}
                 className="rounded-lg border border-gray-500 px-3 py-2 text-sm text-gray-300 hover:bg-white/10"
               >
                 Clear
