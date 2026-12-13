@@ -1,17 +1,28 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+
+import { Routes, Route } from "react-router-dom";
+
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import MyBookings from "./pages/MyBookings";
+import AdminDashboard from "./pages/AdminDashboard";
+
+import Navbar from "./components/Navbar";
 
 function App() {
   return (
-    <div className="flex items-center  justify-center h-screen bg-gray-100">
-      <h1 className="text-4xl p-34 font-bold text-blue-600">Tailwind CSS is Working!</h1>
-    </div>
-  )
+    <>
+      <Navbar />
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/my-bookings" element={<MyBookings />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+      </Routes>
+    </>
+  );
 }
 
-
-
-export default App
+export default App;
