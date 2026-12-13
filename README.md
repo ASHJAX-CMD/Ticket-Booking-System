@@ -22,10 +22,10 @@ Administrative users can manage events and seat availability.
 -   [Application Screenshots](#application-screenshots)
 -   [Project Structure](#project-structure)
 -   [Getting Started](#getting-started)
-    -   [Prerequisites](#prerequisites)
-    -   [Clone the repository](#clone-the-repository)
-    -   [Backend setup](#backend-setup)
-    -   [Frontend setup](#frontend-setup)
+  -   [Prerequisites](#prerequisites)
+  -   [Clone the repository](#clone-the-repository)
+  -   [Backend setup](#backend-setup)
+  -   [Frontend setup](#frontend-setup)
 -   [Authentication and Security](#authentication-and-security)
 -   [API Overview](#api-overview)
 -   [Running Tests](#running-tests)
@@ -91,40 +91,29 @@ Administrative users can manage events and seat availability.
 
 ## Application Screenshots
 
-Add genuine screenshots of the running application to the repository so
-reviewers can see the final UI. Create this folder:
+Screenshots of the running **Evently** application are stored in `docs/screenshots/`:
 
 ``` text
 docs/
 └── screenshots/
-    ├── home-page.png
-    ├── login-page.png
-    ├── signup-page.png
-    ├── booking-confirmation.png
+    ├── home-page.jpg
+    ├── login-page.jpg
+    ├── signup-page.jpg
     ├── my-bookings.png
     └── admin-dashboard.png
 ```
 
-Then replace or retain the image references below as appropriate. If a
-screen is not part of the final build, remove its entry rather than
-including a placeholder image.
+### Home page — event listing
 
-### Home page --- event listing
-
-![Ticket Booking System home page](docs/screenshots/home-page.png)
+![Evently home page](docs/screenshots/home-page.jpg)
 
 ### Login
 
-![Ticket Booking System login page](docs/screenshots/login-page.png)
+![Evently login page](docs/screenshots/login-page.jpg)
 
 ### Sign up
 
-![Ticket Booking System sign up page](docs/screenshots/signup-page.png)
-
-### Booking confirmation
-
-![Ticket booking confirmation
-dialog](docs/screenshots/booking-confirmation.png)
+![Evently sign up page](docs/screenshots/signup-page.jpg)
 
 ### My bookings
 
@@ -132,8 +121,7 @@ dialog](docs/screenshots/booking-confirmation.png)
 
 ### Admin dashboard
 
-![Admin event management
-dashboard](docs/screenshots/admin-dashboard.png)
+![Admin event management dashboard](docs/screenshots/admin-dashboard.png)
 
 ------------------------------------------------------------------------
 
@@ -443,8 +431,6 @@ tested.
     test suite maintainable.
 -   Replace deprecated Mongoose query options where applicable.
 -   Add browser-level tests for important frontend user journeys.
--   Add genuine screenshots of the final application to
-    `docs/screenshots/`.
 
 ------------------------------------------------------------------------
 
