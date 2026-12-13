@@ -5,7 +5,10 @@ const mongodb = require("./config/mongo");
 const errorMiddleware = require("./middleware/errorHandler");
 var cookieParser = require('cookie-parser');
 dotenv.config();
-
+const allowedOrigins = [
+  "https://ticket-booking-system-plum.vercel.app",
+  "http://localhost:5173", // keep local dev if needed
+];
 
 const app = express();
 app.use(cookieParser());
@@ -13,7 +16,16 @@ app.use(cookieParser());
 // Middlewares
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    origin: function (origin, callback) {
+      // Allow requests with no origin (like mobile apps or curl/Postman)
+      if (!origin) return callback(null, true);
+
+      const normalizedOrigin = origin.replace(/\/$/, "");
+      if (allowedOrigins.includes(normalizedOrigin)) {
+        return callback(null, origin); // echo exact origin without trailing slash
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   })
 );
