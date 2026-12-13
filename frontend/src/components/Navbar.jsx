@@ -44,9 +44,9 @@ const Navbar = () => {
   };
 
   const handleLogout = () => {
-  logout();
-  navigate("/login");
-};
+    logout();
+    navigate("/login");
+  };
 
   return (
     <header className="w-full bg-[#071426] text-white shadow-lg">
@@ -128,15 +128,14 @@ const Navbar = () => {
           </form>
 
           {/* Navigation Links */}
-          <div className="order-2 flex shrink-0 sm:jsutify-center items-center gap-4 lg:order-3 lg:gap-6">
+
+          {/* Navigation Links */}
+          <div className="order-2 flex shrink-0 items-center gap-4 lg:order-3 lg:gap-6">
 
             <NavLink
               to="/"
               className={({ isActive }) =>
-                `hidden text-sm font-medium transition sm:block ${
-                  isActive
-                    ? "text-teal-400"
-                    : "text-gray-300 hover:text-white"
+                `hidden text-sm font-medium transition sm:block ${isActive ? "text-teal-400" : "text-gray-300 hover:text-white"
                 }`
               }
             >
@@ -146,15 +145,24 @@ const Navbar = () => {
             <NavLink
               to="/mybookings"
               className={({ isActive }) =>
-                `hidden whitespace-nowrap text-sm font-medium transition sm:block ${
-                  isActive
-                    ? "text-teal-400"
-                    : "text-gray-300 hover:text-white"
+                `hidden whitespace-nowrap text-sm font-medium transition sm:block ${isActive ? "text-teal-400" : "text-gray-300 hover:text-white"
                 }`
               }
             >
               My Bookings
             </NavLink>
+
+            {user?.role === "admin" && (
+              <NavLink
+                to="/admin"
+                className={({ isActive }) =>
+                  `hidden whitespace-nowrap text-sm font-semibold transition sm:block ${isActive ? "text-teal-400" : "text-teal-300 hover:text-white"
+                  }`
+                }
+              >
+                Admin Dashboard
+              </NavLink>
+            )}
 
             {/* User Profile */}
             <div className="flex flex-col items-center gap-1">
@@ -179,7 +187,7 @@ const Navbar = () => {
               </span>
             </div>
 
-            {/* Logout placeholder */}
+            {/* Logout */}
             <button
               onClick={handleLogout}
               type="button"
@@ -188,6 +196,7 @@ const Navbar = () => {
               Logout
             </button>
           </div>
+
         </div>
 
         {/* Mobile Navigation Links */}
@@ -199,6 +208,12 @@ const Navbar = () => {
           <NavLink to="/mybookings" className="text-sm text-gray-300">
             My Bookings
           </NavLink>
+
+          {user?.role === "admin" && (
+            <NavLink to="/admin" className="text-sm text-gray-300">
+              Admin Dashboard
+            </NavLink>
+          )}
         </div>
 
         {/* Filters Panel */}

@@ -80,7 +80,7 @@ const Login = () => {
           <form onSubmit={handleSubmit} className="space-y-5">
 
             {/* Name */}
-            <div>
+            {/* <div>
               <label className="mb-2 block text-sm font-semibold text-gray-700">
                 Name
               </label>
@@ -95,7 +95,7 @@ const Login = () => {
                 required
                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
               />
-            </div>
+            </div> */}
 
             {/* Email */}
             <div>

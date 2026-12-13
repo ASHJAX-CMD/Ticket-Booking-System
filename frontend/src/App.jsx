@@ -2,7 +2,8 @@ import { Routes, Route } from "react-router-dom";
 
 import MainLayout from "./layouts/MainLayout";
 import AuthLayout from "./layouts/AuthLayout";
-
+import AdminLayout from "./layouts/AdminLayout";
+import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Home from "./pages/Home";
@@ -22,7 +23,19 @@ const App = () => {
         <Route path="/" element={<Home />} />
         <Route path="/mybookings" element={<MyBookings/>} />
       </Route>
+
+      {/* Admin Route */}
+      
+
+      <Route element={<AdminLayout />}>
+        <Route path="/admin" element={<Admin />} />
+      </Route>
+
     </Routes>
+
+    
+
+    
   );
 };
 
