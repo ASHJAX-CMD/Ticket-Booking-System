@@ -105,15 +105,15 @@ docs/
 
 ### Home page — event listing
 
-![Evently home page](docs/screenshots/home-page.jpg)
+![Evently home page](docs/screenshots/home-page.png)
 
 ### Login
 
-![Evently login page](docs/screenshots/login-page.jpg)
+![Evently login page](docs/screenshots/login-page.png)
 
 ### Sign up
 
-![Evently sign up page](docs/screenshots/signup-page.jpg)
+![Evently sign up page](docs/screenshots/signup-page.png)
 
 ### My bookings
 
