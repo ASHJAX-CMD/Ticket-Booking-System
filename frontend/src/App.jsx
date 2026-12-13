@@ -8,9 +8,25 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Home from "./pages/Home";
 import MyBookings from "./pages/MyBookings";
+import { useAuth } from "./context/AuthContext";
 
 const App = () => {
+
+    const { loading } = useAuth();
+
+  // jsut trying to do authentication restoration
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
+        Checking authentication...
+      </div>
+    );
+  }
+
+
   return (
+
+    
     <Routes>
       {/* Routes without Navbar */}
       <Route element={<AuthLayout />}>

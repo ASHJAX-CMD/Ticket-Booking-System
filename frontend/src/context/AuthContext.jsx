@@ -1,12 +1,28 @@
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 import authService from "../services/authService";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // Restore authentication when the application starts
+  useEffect(() => {
+    const restoreUser = async () => {
+      try {
+        const response = await authService.getUser();
+        setUser(response.user);
+      } catch (error) {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    restoreUser();
+  }, []);
 
   const register = async (userData) => {
     try {
@@ -22,6 +38,8 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  
+
   const login = async (credentials) => {
     try {
       setLoading(true);
@@ -35,6 +53,9 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     }
   };
+
+
+
 const logout = () => {
   setUser(null);
 };
@@ -44,7 +65,7 @@ const logout = () => {
     isAuthenticated: Boolean(user),
     register,
     login,
-    logout,
+    logout
   };
 
   return (

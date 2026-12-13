@@ -20,23 +20,23 @@ const protect = (req, res, next) => {
       }
     }
 
-    // 3. If no token exists in either location
+   
     if (!token) {
       const error = new Error("Authentication required");
       error.statusCode = 401;
       return next(error);
     }
 
-    // 4. Verify JWT
+    
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // 5. Attach user information to request
+   
     req.user = {
       id: decoded.id,
       role: decoded.role,
     };
 
-    // 6. Allow request to continue
+    //  Allow request to continue
     next();
 
   } catch (err) {
@@ -48,14 +48,14 @@ const protect = (req, res, next) => {
 
 
 const adminOnly = (req, res, next) => {
-  // Check if user is authenticated
+  
   if (!req.user) {
     const error = new Error("Authentication required");
     error.statusCode = 401;
     return next(error);
   }
 
-  // Check user role
+  
   if (req.user.role !== "admin") {
     const error = new Error("Access denied. Admin only.");
     error.statusCode = 403;

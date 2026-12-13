@@ -17,7 +17,8 @@ const login = async (credentials) => {
 
 const authService = {
   register,
-  login,
+  login
+ 
 };
 
 
