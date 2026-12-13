@@ -13,9 +13,9 @@ const api = async (endpoint, options = {}) => {
   });
 
   const data = await response.json().catch(() => null);
-
+  console.log("API Response:", data); // Log the response data for debugging
   if (!response.ok) {
-    throw new Error(data?.message || "Something went wrong");
+    throw new Error(data?.message || data?.error ||"Something went wrong");
   }
 
   return data;

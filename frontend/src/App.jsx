@@ -1,28 +1,29 @@
-
 import { Routes, Route } from "react-router-dom";
 
-import Home from "./pages/Home";
+import MainLayout from "./layouts/MainLayout";
+import AuthLayout from "./layouts/AuthLayout";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Home from "./pages/Home";
 import MyBookings from "./pages/MyBookings";
-import AdminDashboard from "./pages/AdminDashboard";
 
-import Navbar from "./components/Navbar";
-
-function App() {
+const App = () => {
   return (
-    <>
-      <Navbar />
-
-      <Routes>
-        <Route path="/" element={<Home />} />
+    <Routes>
+      {/* Routes without Navbar */}
+      <Route element={<AuthLayout />}>
         <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/my-bookings" element={<MyBookings />} />
-        <Route path="/admin" element={<AdminDashboard />} />
-      </Routes>
-    </>
+        <Route path="/signup" element={<Register />} />
+      </Route>
+
+      {/* Routes with Navbar */}
+      <Route element={<MainLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/mybookings" element={<MyBookings/>} />
+      </Route>
+    </Routes>
   );
-}
+};
 
 export default App;

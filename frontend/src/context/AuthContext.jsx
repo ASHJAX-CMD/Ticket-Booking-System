@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }) => {
       setLoading(true);
 
       const response = await authService.login(credentials);
-
+   
       setUser(response.user);
 
       return response;
@@ -35,13 +35,16 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     }
   };
-
+const logout = () => {
+  setUser(null);
+};
   const value = {
     user,
     loading,
     isAuthenticated: Boolean(user),
     register,
     login,
+    logout,
   };
 
   return (
