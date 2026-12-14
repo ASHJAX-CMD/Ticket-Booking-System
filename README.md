@@ -14,7 +14,10 @@ Administrative users can manage events and seat availability.
 > cookie. See the QA test report for details.
 
 ------------------------------------------------------------------------
+##DeployedLinks
 
+-https://ticket-booking-system-plum.vercel.app/  --vercel frontend
+-https://ticket-booking-system-6nuh.onrender.com  --backend on rendere
 ## Contents
 
 -   [Features](#features)
